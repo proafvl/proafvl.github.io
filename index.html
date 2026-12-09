@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profilaxis antibiótica prequirúrgica</title>
+<meta name="claude:search" content="Visor clínico para elegir la profilaxis antibiótica según la especialidad y el procedimiento quirúrgico. Muestra las dosis para adultos y pediatría y, a partir de la hora de inicio de la cirugía, una línea de tiempo y una tabla con la hora de cada refuerzo intraoperatorio. Indica qué hacer si el paciente ya recibe antibióticos y da recomendaciones generales y por especialidad. Se parece a una tarjeta de protocolo hospitalario o a una hoja de registro anestésico.">
+<meta name="theme-color" content="#036147">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Profilaxis Qx">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE clínico de trabajo: una tarjeta de protocolo que se consulta en el quirófano
+   IDEA la hoja de registro anestésico: una franja de tiempo con incisión, refuerzos y cierre
+   PICTURE línea de tiempo de la cirugía con cada antibiótico del esquema y sus refuerzos
+   COLOUR blanco, tinta verde-negra, verde institucional dominante, rojo para los refuerzos
+   TYPE IBM Plex Sans 600 para títulos, IBM Plex Sans para el texto
+   LAYOUT banda verde con buscador; controles a la izquierda y esquema a la derecha; se apila en el teléfono */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1614);--ink:light-dark(#13201e,#e4ece9);--mute:light-dark(#4b5d59,#9fb3ae);--green:light-dark(#036147,#3fae86);--band:light-dark(#036147,#02392a);--soft:light-dark(#e5f0ec,#13221d);--line:light-dark(#cfdcd8,#2a3a36);--red:light-dark(#c8102e,#ff5a6e);--warn:light-dark(#fff4d6,#3a2f12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(22px,3.5vw,48px) max(5vw,16px,env(safe-area-inset-left,0px))}
+header.band{padding-top:max(clamp(22px,3.5vw,48px),calc(env(safe-area-inset-top,0px) + 16px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+h3{font-size:18px;margin-bottom:8px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+select,input,button{font:inherit;font-size:16px;color:var(--ink)}
+select,input[type=search]{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label{display:block;font-weight:500;font-size:14px;margin:0 0 4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff}
+header h1{font-size:clamp(30px,4.4vw,48px);max-width:16ch}
+header p{margin:10px 0 0;color:#d6ece6;max-width:62ch}
+</style>
+<header class="band"><div class="wrap">
+  <h1>Profilaxis antibiótica prequirúrgica</h1>
+  <p>Elija la especialidad y el procedimiento para ver el esquema, las dosis y la hora de cada refuerzo. Si el paciente ya recibe antibióticos, indique cuáles para saber qué hacer antes de la incisión y durante la cirugía.</p>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:transparent;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff;font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opt input{margin-top:5px;width:18px;height:18px;accent-color:var(--green)}
+.opt b{display:block}
+.opt span{font-size:14px;color:var(--mute)}
+.opt:has(input:checked){border-color:var(--green);background:var(--soft)}
+.allergy{font-size:14px;color:var(--mute);margin:0}
+.res .proc{font-size:14px;color:var(--mute);margin:0 0 4px}
+.res h2{font-size:clamp(26px,3.4vw,38px)}
+.doses{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:10px;margin:16px 0}
+.dose{border-left:4px solid var(--green);background:var(--soft);padding:10px 14px;border-radius:0 8px 8px 0}
+.dose b{display:block;font-size:18px}
+.dose span{display:block;font-size:14px;color:var(--mute)}
+.dose .q{font-size:17px;color:var(--ink);font-weight:500;white-space:normal}
+.none{background:var(--soft);border-radius:12px;padding:18px;font-size:17px}
+.fig{position:relative;min-height:280px;margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.dur{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dur input{flex:1;min-width:160px;accent-color:var(--green);height:44px}
+.dur output{font-weight:600;white-space:nowrap}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;align-items:end}
+.times input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:left}
+.times input[type=time]::-webkit-date-and-time-value{text-align:left}
+.durrow{grid-column:1/-1}
+.durrow .lab{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.durrow input{width:100%;height:44px;accent-color:var(--green);margin:0}
+.sched{margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.srow{display:grid;grid-template-columns:minmax(9em,1.2fr) minmax(6em,.8fr) minmax(0,2fr);gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.srow:first-child{border-top:0;background:var(--soft);font-size:14px;font-weight:600}
+.srow .t{font-weight:600}
+.srow .k{display:none;color:var(--mute);font-size:14px}
+.sched .rf{color:var(--red);font-weight:600}
+@media(max-width:600px){.srow:first-child{display:none}.srow{grid-template-columns:minmax(0,1fr);gap:2px}.srow .k{display:inline}}
+.clock{white-space:nowrap}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap main">
+  <div class="panel" aria-label="Selección">
+    <div><label>Población</label>
+      <div class="seg" id="pop"><button type="button" data-p="A" aria-pressed="true">Adultos</button><button type="button" data-p="P" aria-pressed="false">Pediatría</button></div></div>
+    <div><label for="esp">Especialidad</label><select id="esp"></select></div>
+    <div><label for="pro">Procedimiento</label><select id="pro"></select></div>
+    <div><label>Esquema que va a usar</label><div class="opts" id="opts"></div></div>
+    <p class="allergy">Use la segunda opción si hay alergia a cefazolina, anafilaxia a otra cefalosporina o reacción tardía grave a betalactámicos (Stevens-Johnson, necrólisis epidérmica tóxica, DRESS). La alergia a penicilina, incluso con anafilaxia, no contraindica la cefazolina.</p>
+  </div>
+  <div class="res" id="res" aria-live="polite"></div>
+</div></section>
+
+<style>
+.tx{background:var(--soft)}
+.txgrid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:start}
+.plan{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.plan .tag{padding:12px 18px;font-weight:600;background:var(--green);color:#fff}
+.plan .tag.no{background:var(--ink);color:var(--bg)}
+.step{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;padding:14px 18px;border-top:1px solid var(--line)}
+.step:first-child{border-top:0}
+.step b{font-weight:600}
+.step.after b{color:var(--green)}
+.step.rx b{color:var(--red)}
+.msg{padding:18px;background:var(--warn);border-radius:12px}
+@media(max-width:860px){.txgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.step{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<section class="band tx"><div class="wrap">
+  <h2>Paciente con tratamiento antimicrobiano</h2>
+  <div class="txgrid" style="margin-top:16px">
+    <div class="panel" style="background:var(--bg)">
+      <div><label for="t1">Antibiótico terapéutico 1</label><select id="t1"></select></div>
+      <div><label for="t2">Antibiótico terapéutico 2</label><select id="t2"></select></div>
+    </div>
+    <div id="txout"></div>
+  </div>
+</div></section>
+
+<style>
+.recs{display:grid;gap:24px}
+.rbox{border-top:4px solid var(--green);padding-top:14px}
+.rbox p{margin:0 0 10px;max-width:70ch}
+.risk{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px}
+.risk b{display:block;margin-bottom:4px}
+.risk ul,.gen ul{margin:0;padding-left:20px}
+.risk li,.gen li{margin-bottom:4px}
+.gen h3{margin-top:14px}
+details.gen{border:1px solid var(--line);border-radius:12px;padding:0 18px}
+details.gen summary{cursor:pointer;min-height:52px;display:flex;align-items:center;font-weight:600;font-size:18px;list-style:none;gap:10px}
+details.gen summary::before{content:'+';flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font-weight:700}
+details.gen[open] summary::before{content:'−'}
+details.gen summary::-webkit-details-marker{display:none}
+details.gen[open]{padding-bottom:18px}
+.gcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}
+@media(max-width:760px){.gcols{grid-template-columns:minmax(0,1fr)}}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+<section class="band"><div class="wrap recs">
+  <div class="rbox"><h2 id="rtitle">Recomendaciones de la especialidad</h2><div id="rspec"></div></div>
+  <details class="gen"><summary>Ver recomendaciones generales para todos los procedimientos</summary><div class="gcols"><div>
+    <h3>Antes de la cirugía</h3>
+    <ul>
+      <li>Identificar y tratar las infecciones activas antes de la cirugía electiva; no retrasar una cirugía urgente para control de foco.</li>
+      <li>Baño con clorhexidina al 2 % el día anterior a la intervención, con precaución en ojos y oídos.</li>
+      <li>No rasurar. Si es necesario retirar el vello, usar clipper inmediatamente antes de la cirugía.</li>
+      <li id="mupi"></li>
+      <li>Revisar el control de la diabetes y ofrecer apoyo para suspender el tabaco en cirugía electiva.</li>
+    </ul>
+    <h3>Administración de la profilaxis</h3>
+    <ul>
+      <li>Administrar dentro de los 30 a 60 minutos previos a la incisión. La vancomicina admite una ventana de 120 minutos por su tiempo de infusión.</li>
+      <li>Registrar en la lista de seguridad el medicamento, la dosis, la hora de inicio y la hora de incisión, y confirmar quién hará el seguimiento del refuerzo.</li>
+    </ul>
+    </div><div>
+    <h3>Durante la cirugía</h3>
+    <ul>
+      <li>Redosificar según el intervalo del antibiótico, contado desde el inicio de la dosis preoperatoria.</li>
+      <li>Dar una dosis adicional si el sangrado supera 1.500 mL en adultos o 20 a 25 mL/kg en niños, si se administran 4.500 mL o más de cristaloides, o si hay circulación extracorpórea.</li>
+      <li>Cambiar los guantes estériles a las dos horas de iniciada la cirugía e inmediatamente antes del cierre.</li>
+      <li>Mantener la normotermia (36 a 36,5 °C), salvo cuando se indique hipotermia en cirugía cardiovascular, neurocirugía o trasplantes, y la glucemia en metas.</li>
+    </ul>
+    <h3>Después de la cirugía</h3>
+    <ul>
+      <li>Suspender la profilaxis al cierre de la incisión o, como máximo, a las 24 horas. Los drenajes no justifican prolongarla.</li>
+      <li>El antibiótico terapéutico continúa su horario habitual; la indicación terapéutica debe quedar documentada.</li>
+    </ul>
+  </div></div></details>
+</div></section>
+<footer class="band"><div class="wrap">Fuente: Guía para la prevención de infección del sitio operatorio (noviembre de 2026), base de procedimientos y matriz institucional de profilaxis y refuerzos. Las dosis pediátricas se calculan por peso; ajuste según la función renal. Ícono de la aplicación: Flaticon.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NORM={'Cefotaxime':'Cefotaxima','Ampicilina/sulbactam':'Ampicilina/Sulbactam','Ampicilina/Sullbactam':'Ampicilina/Sulbactam','Ciprofloxacina':'Ciprofloxacino'};
+const IV={'Cefazolina':4,'Ampicilina/Sulbactam':2,'Cefotaxima':3,'Clindamicina':6,'Cefepime':4,'Ampicilina':2,'Ertapenem':8};
+const NOREDOSE=['Metronidazol','Vancomicina','Daptomicina','Linezolid','Amikacina','Gentamicina','Ciprofloxacino','Ceftriaxona','Amoxicilina'];
+let D=null,pop='A',dur=3,sel={esp:'',pro:0,alt:0};
+const norm=d=>NORM[d.trim()]||d.trim();
+function parse(s){
+  if(/^(no requiere|ninguna)$/i.test(s.trim()))return [];
+  let note='';
+  if(/en sangrado activo/i.test(s)){note='Solo en sangrado activo';s=s.replace(/en sangrado activo/i,'')}
+  if(/con o sin/i.test(s)){const [a,b]=s.split(/con o sin/i).map(norm);return [{drugs:[a,b],note},{drugs:[a],note}]}
+  const alts=s.split(/\s+o\s+/).map(p=>({drugs:p.split('+').map(norm).filter(Boolean),note}));
+  for(let i=1;i<alts.length;i++){const a=alts[i].drugs,p=alts[i-1].drugs;
+    if(a.length===1&&['Amikacina','Gentamicina'].includes(a[0])&&p.some(x=>['Amikacina','Gentamicina'].includes(x)))alts[i].drugs=p.map(x=>['Amikacina','Gentamicina'].includes(x)?a[0]:x)}
+  return alts;
+}
+const key=ds=>[...ds].sort().join('+');
+function options(){const p=D.procs[sel.pro];if(!p)return [];
+  return [[p[2],'Primera opción'],[p[3],'Segunda opción']].flatMap(([s,l])=>{const a=parse(s);return a.length?a.map(x=>({...x,label:l})):[{drugs:[],note:'',label:l}]})}
+function fillEsp(){$('#esp').innerHTML=D.specs.map(s=>`<option>${esc(s)}</option>`).join('')}
+function fillPro(){const list=D.procs.map((p,i)=>[p,i]).filter(([p])=>p[0]===sel.esp);
+  $('#pro').innerHTML=list.map(([p,i])=>`<option value="${i}">${esc(p[1])}</option>`).join('');
+  if(!list.some(([,i])=>i===sel.pro))sel.pro=list[0]?.[1]??0;$('#pro').value=sel.pro}
+function renderOpts(){const o=options();if(sel.alt>=o.length)sel.alt=0;
+  $('#opts').innerHTML=o.map((x,i)=>`<label class="opt"><input type="radio" name="alt" value="${i}" ${i===sel.alt?'checked':''}><div><b>${esc(x.drugs.length?x.drugs.join(' + '):'No requiere profilaxis')}</b><span>${esc(x.label)}${x.note?' · '+esc(x.note):''}</span></div></label>`).join('')}
+function dose(d){const t=(pop==='A'?D.dA:D.dP)[d];
+  const iv=IV[d]?`Refuerzo cada ${IV[d]} horas`:NOREDOSE.includes(d)?'No requiere refuerzo':'Consultar intervalo';
+  return `<div class="dose"><b>${esc(d)}</b><span class="q">${t?esc(t[0]).replace(/\n/g,'<br>'):'Dosis: ver guía institucional'}</span><span>${iv}${d==='Vancomicina'?' · iniciar 60 a 120 min antes':''}</span></div>`}
+const toMin=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v||'');return m?(+m[1])*60+(+m[2]):null};
+const hhmm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+let tIn='07:00',tDose='';
+function plan(){const o=options()[sel.alt];const inc=toMin(tIn),dz=toMin(tDose);
+  const d0=(inc!=null&&dz!=null)?(dz-inc)/60:-1;
+  return o.drugs.map(d=>{const iv=IV[d],re=[];if(iv)for(let t=d0+iv;t<dur;t+=iv)re.push(t);return {d,d0,iv,re}})}
+function renderRes(){const p=D.procs[sel.pro],o=options()[sel.alt];
+  if(!p){$('#res').innerHTML='';return}
+  const head=`<p class="proc">${esc(p[0])}</p><h2>${esc(p[1])}</h2>`;
+  if(!o||!o.drugs.length){$('#res').innerHTML=head+`<div class="none" style="margin-top:16px"><b>No requiere profilaxis antibiótica</b> con esta opción. Revise la segunda opción si el paciente tiene factores de alto riesgo.</div>`;return}
+  $('#res').innerHTML=head+`<div class="doses">${o.drugs.map(dose).join('')}</div>
+   <div class="times">
+     <div><label for="hi">Inicio de la cirugía</label><input id="hi" type="time" value="${esc(tIn)}"></div>
+     <div><label for="hd">Dosis preincisión</label><input id="hd" type="time" value="${esc(tDose)}"></div>
+     <div class="durrow"><div class="lab"><label for="du" style="margin:0">Duración estimada</label><output id="duo">${dur} h</output></div><input id="du" type="range" min="1" max="12" step="0.5" value="${dur}"></div>
+   </div>
+   <p class="note">Si no registra la hora de la dosis, se calcula 60 minutos antes de la incisión. Los refuerzos se cuentan desde el inicio de la dosis preincisión.</p>
+   <div class="fig" id="fig"><svg id="tl" role="img" aria-label="Línea de tiempo de la profilaxis"></svg></div>
+   <div class="sched" id="sched"></div>
+   <p class="note">Agregue un refuerzo si el sangrado supera ${pop==='A'?'1.500 mL':'20 a 25 mL/kg'}, si se administran 4.500 mL o más de cristaloides o si hay circulación extracorpórea.</p>`;
+  $('#du').oninput=e=>{dur=+e.target.value;$('#duo').textContent=dur+' h';draw()};
+  $('#hi').onchange=e=>{tIn=e.target.value;draw()};
+  $('#hd').onchange=e=>{tDose=e.target.value;draw()};
+  ro.disconnect();ro.observe($('#fig'));draw()}
+function sched(P){const el=$('#sched');if(!el)return;const inc=toMin(tIn);
+  const clk=t=>inc==null?((t>0?'+':'')+(Math.round(t*60))+' min'):hhmm(inc+t*60);
+  const row=(a,b,c)=>`<div class="srow"><div class="t">${a}</div><div><span class="k">Dosis preincisión: </span><span class="clock">${b}</span></div><div><span class="k">Refuerzos: </span>${c}</div></div>`;
+  el.innerHTML=`<div class="srow"><div>Antibiótico</div><div>Dosis preincisión</div><div>Refuerzos intraoperatorios</div></div>`+
+   P.map(r=>row(esc(r.d),clk(r.d0),r.iv?(r.re.length?r.re.map(t=>`<span class="rf clock">${clk(t)}</span>`).join(', '):'Ninguno si la cirugía termina antes de <span class="clock">'+clk(r.d0+r.iv)+'</span>'):'No requiere refuerzo')).join('')+
+   `<div class="srow"><div class="t">Incisión <span class="clock">${inc==null?'0 min':hhmm(inc)}</span></div><div></div><div>Cierre estimado <span class="clock">${inc==null?'+'+dur+' h':hhmm(inc+dur*60)}</span>: suspender la profilaxis al cierre (máx. 24 h).</div></div>`}
+function draw(){const s=$('#tl');if(!s)return;const o=options()[sel.alt];if(!o||!o.drugs.length)return;
+  const P=plan();sched(P);const inc=toMin(tIn);
+  const W=s.clientWidth,H=s.clientHeight,nar=W<520,L=nar?108:150,R=16,T=34,B=64;
+  const t0=Math.min(-1.5,Math.min(...P.map(r=>r.d0))-0.5),t1=dur+1.5;
+  const x=t=>L+(t-t0)/(t1-t0)*(W-L-R);const rh=(H-T-B)/P.length;
+  let g=`<rect x="${x(0)}" y="${T-8}" width="${x(dur)-x(0)}" height="${H-T-B+8}" fill="var(--soft)"/>`;
+  g+=`<line x1="${x(0)}" x2="${x(0)}" y1="${T-12}" y2="${H-B}" stroke="var(--ink)" stroke-width="2"/><text x="${x(0)}" y="${T-16}" text-anchor="middle">Incisión</text>`;
+  g+=`<line x1="${x(dur)}" x2="${x(dur)}" y1="${T-12}" y2="${H-B}" stroke="var(--ink)" stroke-width="2"/><text x="${x(dur)}" y="${T-16}" text-anchor="middle">Cierre</text>`;
+  const pxh=(W-L-R)/(t1-t0),step=[1,2,3,4,6].find(k=>k*pxh>=(inc==null?40:52))||6;
+  for(let h=Math.ceil(t0);h<=t1;h+=step){const lab=inc==null?(h>0?'+':'')+h+' h':hhmm(inc+h*60);
+    g+=`<line x1="${x(h)}" x2="${x(h)}" y1="${H-B}" y2="${H-B+5}" stroke="var(--mute)"/><text x="${x(h)}" y="${H-B+20}" text-anchor="middle" fill="var(--mute)">${lab}</text>`}
+  P.forEach((r,i)=>{const y=T+rh*i+rh/2,d=r.d,short=nar?d.split('/')[0]:d;
+    g+=`<text x="8" y="${y+4}" font-weight="600">${esc(short)}</text><line x1="${x(t0)}" x2="${x(t1)}" y1="${y}" y2="${y}" stroke="var(--line)"/>`;
+    g+=`<rect x="${x(r.d0)}" y="${y-9}" width="${x(r.d0+(d==='Vancomicina'?1:0.5))-x(r.d0)}" height="18" rx="4" fill="var(--green)"/>`;
+    const showLab=r.iv*pxh>=(inc==null?70:48);r.re.forEach(t=>{g+=`<circle cx="${x(t)}" cy="${y}" r="${nar?7:9}" fill="var(--red)"/>`+(showLab?`<text x="${x(t)}" y="${y-14}" text-anchor="middle" fill="var(--red)" font-weight="600">${inc==null?'Refuerzo':hhmm(inc+t*60)}</text>`:'')});
+    g+=`<rect x="${x(dur)+4}" y="${y-2}" width="${Math.max(0,x(t1)-x(dur)-4)}" height="4" fill="var(--mute)" opacity=".5"/>`});
+  const lx=x(dur),right=lx+210>W-R;
+  g+=`<line x1="${lx}" x2="${lx}" y1="${H-B+26}" y2="${H-B+36}" stroke="var(--ink)"/><text x="${right?lx-6:lx+6}" y="${H-10}" text-anchor="${right?'end':'start'}" fill="var(--ink)">Suspender al cierre (máx. 24 h)</text>`;
+  s.innerHTML=g}
+const ro=new ResizeObserver(()=>draw());
+function fillT(){const all=[...new Set(D.ther.map(t=>t[0]))].sort((a,b)=>a.localeCompare(b,'es'));
+  $('#t1').innerHTML='<option value="">Ninguno</option>'+all.map(a=>`<option>${esc(a)}</option>`).join('')}
+function fillT2(){const a=$('#t1').value,prev=$('#t2').value;
+  const pair=D.ther.filter(t=>t[1]&&(t[0]===a||t[1]===a)).map(t=>t[0]===a?t[1]:t[0]);
+  $('#t2').innerHTML='<option value="">Ninguno</option>'+pair.map(b=>`<option>${esc(b)}</option>`).join('');$('#t2').disabled=!a||!pair.length;
+  if(pair.includes(prev))$('#t2').value=prev}
+function renderTx(){const a=$('#t1').value,b=$('#t2').value,o=options()[sel.alt],out=$('#txout');
+  if(!a){out.innerHTML=`<div class="msg">Seleccione el antibiótico que recibe el paciente para ver qué hacer con la profilaxis.</div>`;return}
+  if(!o||!o.drugs.length){out.innerHTML=`<div class="msg">Este procedimiento no requiere profilaxis con la opción elegida. Continúe el tratamiento en su horario habitual.</div>`;return}
+  const row=D.matrix[[a,b].filter(Boolean).sort().join('|')],cell=row&&row[key(o.drugs)];
+  if(!cell){out.innerHTML=`<div class="msg">El esquema ${esc(o.drugs.join(' + '))} no está en la matriz de refuerzos. Consulte con el PROA o con Infectología.</div>`;return}
+  const lines=cell.split('\n').map(l=>l.trim()).filter(Boolean);const uses=/^Utilizar/i.test(lines[0]);
+  const steps=lines.filter(l=>!/^Utilizar/i.test(l)).map(l=>{const m=l.match(/^(Preincisión|Intraoperatorio)\s*:\s*(.*)$/i);
+    return m?`<div class="step${/^Preinc/i.test(m[1])?' rx':''}"><b>${esc(m[1])}</b><div>${esc(m[2])}</div></div>`:`<div class="step"><b>Sin refuerzo</b><div>${esc(l)}</div></div>`}).join('');
+  const idle=[a,b].filter(Boolean).filter(d=>!cell.includes(d)).map(d=>`<div class="step after"><b>${esc(d)}</b><div>No cumple función en esta profilaxis: continúa su horario habitual.</div></div>`).join('');
+  out.innerHTML=`<div class="plan"><div class="tag${uses?'':' no'}">${uses?'El tratamiento cubre la profilaxis':'Profilaxis indicada: '+esc(o.drugs.join(' + '))}</div>${steps}${idle}<div class="step after"><b>Después de la cirugía</b><div>Continuar el tratamiento antibiótico en su horario habitual.</div></div></div>`}
+function renderRecs(){const r=D.recs[sel.esp]||D.recs[sel.esp==='Oncología'?'Cirugía oncológica':''];
+  $('#rtitle').textContent='Recomendaciones: '+sel.esp;
+  if(!r){$('#rspec').innerHTML='<p>No hay recomendaciones específicas para esta especialidad. Aplique las recomendaciones generales.</p>';return}
+  const [pre,risk]=r.split(/Pacientes con alto riesgo de infecci[oó]n:?/i);let h='';
+  pre.split(/\n+/).map(s=>s.trim()).filter(Boolean).forEach(s=>h+=`<p>${esc(s)}</p>`);
+  if(risk){const items=risk.replace(/^\s*\(|\)\s*$/g,'').split(/,\s*(?![^()]*\))| y (?=uso crónico|pacientes portadores)/).map(s=>s.trim().replace(/[.)]$/,'')).filter(Boolean);
+    h+=`<div class="risk"><b>Pacientes con alto riesgo de infección</b><ul>${items.map(i=>`<li>${esc(i.charAt(0).toUpperCase()+i.slice(1))}</li>`).join('')}</ul></div>`}
+  $('#rspec').innerHTML=h}
+function all(){renderOpts();renderRes();renderTx();renderRecs()}
+function pick(i){sel.pro=i;sel.esp=D.procs[i][0];sel.alt=0;$('#esp').value=sel.esp;fillPro();all()}
+$('#esp').addEventListener('change',e=>{sel.esp=e.target.value;sel.alt=0;fillPro();all()});
+$('#pro').addEventListener('change',e=>{sel.pro=+e.target.value;sel.alt=0;all()});
+$('#opts').addEventListener('change',e=>{sel.alt=+e.target.value;renderRes();renderTx()});
+$('#pop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pop=b.dataset.p;$('#pop').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRes()});
+$('#t1').addEventListener('change',()=>{fillT2();renderTx()});
+$('#t2').addEventListener('change',renderTx);
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;
+  const m=D.adic.find(a=>/piel/i.test(a[0]));$('#mupi').textContent=m?'Mupirocina nasal: '+m[1].trim():'';
+  fillEsp();fillT();
+  const start=D.procs.findIndex(p=>/Colecistectom/i.test(p[1]));pick(start<0?0:start);
+  $('#t1').value='Ampicilina/Sulbactam';fillT2();renderTx()}).catch(()=>{$('#res').innerHTML='<div class="msg">No se pudieron cargar los datos del visor.</div>'});
+}
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>

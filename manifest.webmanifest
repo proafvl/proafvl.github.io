@@ -1,0 +1,31 @@
+{
+  "name": "Profilaxis antibiótica prequirúrgica",
+  "short_name": "Profilaxis Qx",
+  "description": "Visor de profilaxis antibiótica quirúrgica de la Fundación Valle del Lili: esquema por procedimiento, dosis, horario de refuerzos y conducta con tratamiento antimicrobiano previo.",
+  "lang": "es-CO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#036147",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
