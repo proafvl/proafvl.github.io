@@ -1,5 +1,5 @@
 // Funcionamiento sin conexión. Cambie VERSION cada vez que publique cambios.
-const VERSION = "proafvl-2026-12-09a";
+const VERSION = "proafvl-2026-12-09b";
 const FILES = ["./", "index.html", "data.json", "manifest.webmanifest",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/favicon-32.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
