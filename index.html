@@ -69,6 +69,10 @@ header p{margin:10px 0 0;color:#d6ece6;max-width:62ch}
 .res .proc{font-size:14px;color:var(--mute);margin:0 0 4px}
 .res h2{font-size:clamp(26px,3.4vw,38px)}
 .doses{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:10px;margin:16px 0}
+.pat{display:grid;gap:14px}
+.pat input{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.dose .calc{display:block;margin-top:6px;font-size:20px;font-weight:700;color:var(--green)}
+.dose .how{display:block;font-size:14px;color:var(--mute)}
 .dose{border-left:4px solid var(--green);background:var(--soft);padding:10px 14px;border-radius:0 8px 8px 0}
 .dose b{display:block;font-size:18px}
 .dose span{display:block;font-size:14px;color:var(--mute)}
@@ -101,6 +105,8 @@ svg text{font:13px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink);paint-or
   <div class="panel" aria-label="Selección">
     <div><label>Población</label>
       <div class="seg" id="pop"><button type="button" data-p="A" aria-pressed="true">Adultos</button><button type="button" data-p="P" aria-pressed="false">Pediatría</button></div></div>
+    <div class="pat"><div><label for="peso">Peso del paciente (kg)</label><input id="peso" type="number" inputmode="decimal" min="0.3" max="250" step="0.1" placeholder="Ej.: 18,5"></div>
+      <div id="edadBox" hidden><label for="edad">Grupo de edad</label><select id="edad"><option value="2">Mayor de 1 mes</option><option value="1">Neonato de más de 7 días o más de 2 kg</option><option value="0">Neonato de menos de 7 días o menos de 2 kg</option></select></div></div>
     <div><label for="esp">Especialidad</label><select id="esp"></select></div>
     <div><label for="pro">Procedimiento</label><select id="pro"></select></div>
     <div><label>Esquema que va a usar</label><div class="opts" id="opts"></div></div>
@@ -215,9 +221,20 @@ function fillPro(){const list=D.procs.map((p,i)=>[p,i]).filter(([p])=>p[0]===sel
   if(!list.some(([,i])=>i===sel.pro))sel.pro=list[0]?.[1]??0;$('#pro').value=sel.pro}
 function renderOpts(){const o=options();if(sel.alt>=o.length)sel.alt=0;
   $('#opts').innerHTML=o.map((x,i)=>`<label class="opt"><input type="radio" name="alt" value="${i}" ${i===sel.alt?'checked':''}><div><b>${esc(x.drugs.length?x.drugs.join(' + '):'No requiere profilaxis')}</b><span>${esc(x.label)}${x.note?' · '+esc(x.note):''}</span></div></label>`).join('')}
+const toMg=t=>{const m=/([\d.,]+)\s*(gramos?|g|miligramos|mg)\b/i.exec(t||'');if(!m)return null;const v=parseFloat(m[1].replace(',','.'));return /^g/i.test(m[2])?v*1000:v};
+const fmt=mg=>{const r=mg<100?Math.round(mg*10)/10:Math.round(mg);return r>=1000&&r%100===0?(r/1000).toLocaleString('es-CO')+' g':r.toLocaleString('es-CO')+' mg'};
+function calc(d){const w=parseFloat(String($('#peso').value).replace(',','.'));if(!(w>=0.3&&w<=250))return '';
+  if(pop==='A'){if(d==='Cefazolina'&&w>=120)return `<span class="calc">3 g</span><span class="how">Peso de 120 kg o más</span>`;return ''}
+  const t=D.dP[d];if(!t)return '';let txt=t[0];const lines=txt.split('\n');
+  if(lines.length===3)txt=lines[+$('#edad').value];
+  const m=/([\d.,]+)(?:\s*-\s*([\d.,]+))?\s*mg\/kg/i.exec(txt);if(!m)return '';
+  const a=parseFloat(m[1].replace(',','.')),b=m[2]?parseFloat(m[2].replace(',','.')):null;
+  const cap=Math.min(toMg(D.dA[d]?.[0])??Infinity,/m[aá]x\.?\s*([\d.,]+)\s*g/i.test(txt)?parseFloat(RegExp.$1.replace(',','.'))*1000:Infinity);
+  const lo=Math.min(a*w,cap),hi=b?Math.min(b*w,cap):null,capped=a*w>cap||(b&&b*w>cap);
+  return `<span class="calc">${fmt(lo)}${hi&&hi!==lo?' a '+fmt(hi):''}</span><span class="how">${a.toLocaleString('es-CO')}${b?'-'+b.toLocaleString('es-CO'):''} mg/kg × ${w.toLocaleString('es-CO')} kg${capped?' · tope de adulto: '+fmt(cap):''}</span>`}
 function dose(d){const t=(pop==='A'?D.dA:D.dP)[d];
   const iv=IV[d]?`Refuerzo cada ${IV[d]} horas`:NOREDOSE.includes(d)?'No requiere refuerzo':'Consultar intervalo';
-  return `<div class="dose"><b>${esc(d)}</b><span class="q">${t?esc(t[0]).replace(/\n/g,'<br>'):'Dosis: ver guía institucional'}</span><span>${iv}${d==='Vancomicina'?' · iniciar 60 a 120 min antes':''}</span></div>`}
+  return `<div class="dose"><b>${esc(d)}</b><span class="q">${t?esc(t[0]).replace(/\n/g,'<br>'):'Dosis: ver guía institucional'}</span>${t?calc(d):''}<span>${iv}${d==='Vancomicina'?' · iniciar 60 a 120 min antes':''}</span></div>`}
 const toMin=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v||'');return m?(+m[1])*60+(+m[2]):null};
 const hhmm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 let tIn='07:00',tDose='';
@@ -297,7 +314,9 @@ function pick(i){sel.pro=i;sel.esp=D.procs[i][0];sel.alt=0;$('#esp').value=sel.e
 $('#esp').addEventListener('change',e=>{sel.esp=e.target.value;sel.alt=0;fillPro();all()});
 $('#pro').addEventListener('change',e=>{sel.pro=+e.target.value;sel.alt=0;all()});
 $('#opts').addEventListener('change',e=>{sel.alt=+e.target.value;renderRes();renderTx()});
-$('#pop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pop=b.dataset.p;$('#pop').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRes()});
+$('#pop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pop=b.dataset.p;$('#pop').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#edadBox').hidden=pop!=='P';renderRes()});
+$('#peso').addEventListener('input',renderRes);
+$('#edad').addEventListener('change',renderRes);
 $('#t1').addEventListener('change',()=>{fillT2();renderTx()});
 $('#t2').addEventListener('change',renderTx);
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;
